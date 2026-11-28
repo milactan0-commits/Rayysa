@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sırlı Dúnya — Raysa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --midnight: #060913;
+      --deep-navy: #0e1629;
+      --navy-card: rgba(16, 25, 48, 0.56);
+      --lavender: #c4b5fd;
+      --lavender-soft: rgba(196, 181, 253, 0.25);
+      --rose: #f3b8ca;
+      --rose-soft: rgba(243, 184, 202, 0.22);
+      --white-glow: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.72);
+      --border-soft: rgba(226, 232, 240, 0.14);
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--midnight);
+      color: var(--white-glow);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+      min-height: 100dvh;
+      line-height: 1.6;
+      background: radial-gradient(ellipse at 50% 20%, #121c38 0%, #060913 70%);
+      transition: background 1.6s ease;
+    }
+
+    body.scene-bg-1 { background: radial-gradient(ellipse at 50% 45%, #141835 0%, #060913 72%); }
+    body.scene-bg-2 { background: radial-gradient(ellipse at 50% 10%, #242340 0%, #0f1629 52%, #070b16 100%); }
+    body.scene-bg-3 { background: radial-gradient(ellipse at 50% 15%, #162244 0%, #0b1328 58%, #050914 100%); }
+    body.scene-bg-4 { background: radial-gradient(ellipse at 50% 18%, #1a1326 0%, #0a0b15 62%, #04050a 100%); }
+    body.scene-bg-5 { background: radial-gradient(ellipse at 50% 25%, #241b3d 0%, #121830 58%, #090d1c 100%); }
+    body.scene-bg-6 { background: radial-gradient(ellipse at 50% 50%, #19132b 0%, #070913 68%, #03040a 100%); }
+
+    #atmosphere-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Portal transition flash overlay */
+    #portal-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 250, 255, 0.96), rgba(196, 181, 253, 0.65), rgba(6, 9, 19, 0.98));
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.9s ease;
+    }
+    #portal-flash.active {
+      opacity: 1;
+    }
+
+    /* Subtle top HUD */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 18px 12px;
+      background: linear-gradient(to bottom, rgba(6, 9, 19, 0.72), transparent);
+      pointer-events: none;
+    }
+    .top-hud > * {
+      pointer-events: auto;
+    }
+
+    .scene-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(14, 22, 41, 0.55);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .scene-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(248, 250, 252, 0.25);
+      cursor: pointer;
+      transition: all 0.4s ease;
+      padding: 0;
+    }
+    .scene-dot.active {
+      width: 22px;
+      background: linear-gradient(90deg, var(--lavender), var(--rose));
+      box-shadow: 0 0 10px rgba(196, 181, 253, 0.7);
+    }
+    .scene-dot.visited {
+      background: rgba(196, 181, 253, 0.58);
+    }
+
+    .music-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(14, 22, 41, 0.58);
+      color: var(--white-glow);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+    }
+    .music-toggle:hover {
+      border-color: rgba(196, 181, 253, 0.45);
+      background: rgba(24, 34, 62, 0.75);
+    }
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .music-bars span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: var(--lavender);
+      border-radius: 2px;
+      transition: height 0.25s ease;
+    }
+    .music-toggle.playing .music-bars span:nth-child(1) { animation: barPulse 1.1s ease-in-out infinite; }
+    .music-toggle.playing .music-bars span:nth-child(2) { animation: barPulse 0.85s ease-in-out 0.2s infinite; }
+    .music-toggle.playing .music-bars span:nth-child(3) { animation: barPulse 1.3s ease-in-out 0.4s infinite; }
+
+    @keyframes barPulse {
+      0%, 100% { height: 4px; opacity: 0.55; }
+      50% { height: 12px; opacity: 1; }
+    }
+
+    /* Main scene container */
+    main {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    .scene {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 86px 20px max(48px, env(safe-area-inset-bottom));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .scene.active {
+      display: flex;
+    }
+    .scene.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scene-tag {
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: 0.82;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .poetic-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2rem, 6.5vw, 3.1rem);
+      line-height: 1.18;
+      text-align: center;
+      letter-spacing: 0.02em;
+      color: var(--white-glow);
+      text-shadow: 0 0 28px rgba(196, 181, 253, 0.35);
+    }
+
+    .poetic-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.25rem, 4.4vw, 1.65rem);
+      line-height: 1.5;
+      text-align: center;
+      color: rgba(248, 250, 252, 0.92);
+      max-width: 520px;
+      margin: 0 auto;
+      text-shadow: 0 2px 18px rgba(6, 9, 19, 0.7);
+    }
+
+    .subtle-note {
+      font-size: 0.92rem;
+      font-weight: 300;
+      color: var(--muted);
+      text-align: center;
+      max-width: 440px;
+      margin-top: 10px;
+    }
+
+    /* Cinematic glowing button */
+    .glow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      min-width: 210px;
+      padding: 14px 32px;
+      margin-top: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      background: linear-gradient(135deg, rgba(196, 181, 253, 0.16), rgba(243, 184, 202, 0.14));
+      color: var(--white-glow);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 28px rgba(196, 181, 253, 0.18), inset 0 0 18px rgba(243, 184, 202, 0.08);
+      transition: transform 0.35s ease, box-shadow 0.4s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+    .glow-btn:hover, .glow-btn:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(243, 184, 202, 0.75);
+      background: linear-gradient(135deg, rgba(196, 181, 253, 0.28), rgba(243, 184, 202, 0.24));
+      box-shadow: 0 0 38px rgba(196, 181, 253, 0.38), inset 0 0 22px rgba(248, 250, 252, 0.15);
+      outline: none;
+    }
+    .glow-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ================= SCENE 1: THE PORTAL ================= */
+    #scene-1 {
+      justify-content: center;
+      text-align: center;
+      padding-top: 72px;
+    }
+
+    .portal-stage {
+      position: relative;
+      width: min(76vw, 310px);
+      height: min(76vw, 310px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+      animation: portalApproach 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes portalApproach {
+      0% { transform: scale(0.94); }
+      100% { transform: scale(1.05); }
+    }
+
+    .portal-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(196, 181, 253, 0.32);
+      box-shadow: 0 0 42px rgba(196, 181, 253, 0.24), inset 0 0 42px rgba(243, 184, 202, 0.16);
+      animation: spinSlow 24s linear infinite;
+    }
+    .portal-ring::before {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(243, 184, 202, 0.32);
+      animation: spinReverse 32s linear infinite;
+    }
+    .portal-core {
+      width: 68%;
+      height: 68%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%,
+        rgba(248, 250, 252, 0.42) 0%,
+        rgba(196, 181, 253, 0.28) 38%,
+        rgba(243, 184, 202, 0.14) 64%,
+        rgba(6, 9, 19, 0) 100%);
+      filter: blur(4px);
+      animation: breatheGlow 5.5s ease-in-out infinite;
+    }
+    .portal-mist {
+      position: absolute;
+      inset: -16%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196, 181, 253, 0.16) 0%, rgba(243, 184, 202, 0.06) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: breatheGlow 7s ease-in-out infinite reverse;
+    }
+    .portal-center-label {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 12px;
+    }
+    .portal-project-name {
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes breatheGlow {
+      0%, 100% { opacity: 0.72; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* ================= SCENE 2: THE FIRST LIGHT ================= */
+    #scene-2 {
+      justify-content: flex-start;
+      gap: 24px;
+    }
+    .forest-rays {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+      background:
+        conic-gradient(from 160deg at 30% -10%, transparent 0deg, rgba(243, 212, 202, 0.09) 14deg, transparent 30deg),
+        conic-gradient(from 175deg at 72% -12%, transparent 0deg, rgba(196, 181, 253, 0.08) 12deg, transparent 28deg);
+      z-index: 1;
+    }
+    body.scene-bg-2 .forest-rays {
+      opacity: 1;
+    }
+
+    .reveal-block {
+      width: 100%;
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      transition: opacity 1.3s ease, transform 1.3s ease;
+    }
+    .reveal-block.shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .cinematic-photo-card {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(14, 22, 41, 0.65);
+      border: 1px solid rgba(248, 250, 252, 0.14);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 32px rgba(196, 181, 253, 0.12);
+      cursor: pointer;
+      transition: transform 0.55s ease, box-shadow 0.55s ease, border-color 0.4s ease;
+    }
+    .cinematic-photo-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(243, 184, 202, 0.42);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.62), 0 0 42px rgba(243, 184, 202, 0.22);
+    }
+    .cinematic-photo-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #080d1a;
+      transition: transform 0.9s ease;
+    }
+    .cinematic-photo-card:hover img {
+      transform: scale(1.02);
+    }
+
+    /* ================= SCENE 3: THE MEMORY LAKE ================= */
+    #scene-3 {
+      justify-content: flex-start;
+      gap: 20px;
+    }
+    .moon-header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .moon-orb {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffef8 0%, #e5e0ff 55%, rgba(196, 181, 253, 0.35) 100%);
+      box-shadow: 0 0 38px rgba(196, 181, 253, 0.55), 0 0 75px rgba(196, 181, 253, 0.22);
+      margin-bottom: 18px;
+      animation: breatheGlow 6s ease-in-out infinite;
+    }
+
+    .lake-gallery {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 8px;
+    }
+    .lake-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      border-radius: 26px;
+      padding: 10px;
+      background: linear-gradient(160deg, rgba(196, 181, 253, 0.15), rgba(14, 22, 41, 0.62));
+      border: 1px solid rgba(196, 181, 253, 0.28);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), 0 0 34px rgba(196, 181, 253, 0.16);
+      cursor: pointer;
+      animation: floatOnWater 6.5s ease-in-out infinite;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .lake-card:nth-child(2) { animation-delay: 1.5s; }
+    .lake-card:nth-child(3) { animation-delay: 3s; }
+    .lake-card.seen {
+      border-color: rgba(243, 184, 202, 0.52);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5), 0 0 38px rgba(243, 184, 202, 0.24);
+    }
+    .lake-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 18px;
+      background: #070d1e;
+    }
+    .lake-reflection {
+      height: 16px;
+      margin: 8px 18px 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(196, 181, 253, 0.28) 0%, transparent 74%);
+      filter: blur(4px);
+    }
+    .seen-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 9, 19, 0.72);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      font-size: 11px;
+      color: var(--lavender);
+      backdrop-filter: blur(8px);
+    }
+    .lake-card.seen .seen-badge {
+      border-color: rgba(243, 184, 202, 0.65);
+      color: var(--rose);
+    }
+
+    @keyframes floatOnWater {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .lake-progress {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* ================= SCENE 4: THE HIDDEN CINEMA ================= */
+    #scene-4 {
+      justify-content: flex-start;
+      gap: 18px;
+    }
+    .cinema-hall {
+      position: relative;
+      width: 100%;
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(24, 18, 38, 0.78), rgba(8, 10, 18, 0.92));
+      border: 1px solid rgba(196, 181, 253, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 50px rgba(196, 181, 253, 0.12);
+    }
+    .projector-beam {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78%;
+      height: 44px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(243, 184, 202, 0.24), transparent 72%);
+      pointer-events: none;
+    }
+
+    .film-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .film-tab {
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(14, 22, 41, 0.55);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .film-tab.active {
+      color: var(--white-glow);
+      border-color: rgba(243, 184, 202, 0.65);
+      background: linear-gradient(135deg, rgba(196, 181, 253, 0.24), rgba(243, 184, 202, 0.2));
+      box-shadow: 0 0 18px rgba(196, 181, 253, 0.25);
+    }
+    .film-tab.watched::after {
+      content: ' · ✓';
+      color: var(--rose);
+    }
+
+    .cinema-screen-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 13;
+      max-height: 62vh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #03040a;
+      border: 1px solid rgba(248, 250, 252, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cinema-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #03040a;
+      transition: transform 0.35s ease;
+    }
+
+    .cinema-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(28, 22, 48, 0.72), rgba(5, 7, 15, 0.92));
+      transition: opacity 0.4s ease;
+      z-index: 3;
+    }
+    .cinema-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .big-play-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(243, 184, 202, 0.65);
+      background: rgba(196, 181, 253, 0.2);
+      color: var(--white-glow);
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 34px rgba(196, 181, 253, 0.35);
+      transition: transform 0.25s ease, background 0.25s ease;
+      margin-bottom: 14px;
+    }
+    .big-play-btn:hover {
+      transform: scale(1.07);
+      background: rgba(243, 184, 202, 0.28);
+    }
+
+    /* Cinema custom controls bar */
+    .cinema-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .cinema-range {
+      flex: 1;
+      accent-color: var(--lavender);
+      cursor: pointer;
+      height: 6px;
+    }
+    .controls-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(14, 22, 41, 0.65);
+      color: var(--white-glow);
+      font-family: var(--sans);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .ctrl-btn:hover {
+      border-color: rgba(196, 181, 253, 0.5);
+      background: rgba(30, 41, 74, 0.8);
+    }
+    .volume-slider {
+      width: 68px;
+      accent-color: var(--rose);
+      cursor: pointer;
+    }
+
+    /* ================= SCENE 5: THE SECRET GARDEN ================= */
+    #scene-5 {
+      justify-content: flex-start;
+      gap: 22px;
+    }
+    .garden-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .garden-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      padding: 7px;
+      background: linear-gradient(155deg, rgba(243, 184, 202, 0.16), rgba(196, 181, 253, 0.1), rgba(14, 22, 41, 0.66));
+      border: 1px solid rgba(243, 184, 202, 0.26);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), 0 0 26px rgba(243, 184, 202, 0.12);
+      cursor: pointer;
+      transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.4s ease;
+    }
+    .garden-card:nth-child(1) { grid-column: 1 / -1; }
+    .garden-card:nth-child(2) { transform: translateY(8px); }
+    .garden-card:nth-child(3) { transform: translateY(-4px); }
+    .garden-card:nth-child(4) { transform: translateY(4px); }
+    .garden-card:nth-child(5) { transform: translateY(-6px); }
+
+    .garden-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: rgba(243, 184, 202, 0.62);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.52), 0 0 38px rgba(243, 184, 202, 0.28);
+    }
+    .garden-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 52vh;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 14px;
+      background: #0c1224;
+    }
+    .garden-card:nth-child(1) img {
+      object-fit: contain;
+      max-height: 56vh;
+    }
+
+    /* Interactive gentle puzzle orb */
+    .secret-puzzle-box {
+      margin-top: 22px;
+      padding: 26px 20px;
+      width: 100%;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 30%, rgba(243, 184, 202, 0.12), rgba(14, 22, 41, 0.45));
+      border: 1px solid rgba(196, 181, 253, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .secret-orb-btn {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 250, 252, 0.55);
+      background: radial-gradient(circle at 38% 35%, #ffffff 0%, #f3b8ca 42%, #a78bfa 78%, rgba(167, 139, 250, 0.15) 100%);
+      box-shadow: 0 0 34px rgba(243, 184, 202, 0.72), 0 0 68px rgba(196, 181, 253, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: orbPulse 3.2s ease-in-out infinite;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .secret-orb-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 48px rgba(243, 184, 202, 0.92), 0 0 88px rgba(196, 181, 253, 0.65);
+    }
+    .secret-orb-btn svg {
+      width: 34px;
+      height: 34px;
+      fill: #0b0f21;
+      opacity: 0.78;
+    }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(0.96); box-shadow: 0 0 28px rgba(243, 184, 202, 0.55), 0 0 56px rgba(196, 181, 253, 0.3); }
+      50% { transform: scale(1.06); box-shadow: 0 0 46px rgba(243, 184, 202, 0.9), 0 0 85px rgba(196, 181, 253, 0.55); }
+    }
+    .puzzle-hint {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--rose);
+      opacity: 0.9;
+    }
+
+    /* ================= SCENE 6: THE FINAL SECRET ================= */
+    #scene-6 {
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      gap: 28px;
+    }
+    .final-halo {
+      position: absolute;
+      width: min(85vw, 420px);
+      height: min(85vw, 420px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 184, 202, 0.16) 0%, rgba(196, 181, 253, 0.09) 45%, transparent 72%);
+      filter: blur(26px);
+      pointer-events: none;
+      animation: breatheGlow 7s ease-in-out infinite;
+    }
+    .final-line {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1.6s ease, transform 1.6s ease;
+    }
+    .final-line.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .final-main-message {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(1.9rem, 6.2vw, 3rem);
+      line-height: 1.32;
+      color: var(--white-glow);
+      max-width: 560px;
+      text-shadow: 0 0 36px rgba(243, 184, 202, 0.35), 0 0 18px rgba(196, 181, 253, 0.25);
+    }
+    .replay-link {
+      margin-top: 24px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(196, 181, 253, 0.45);
+      color: var(--lavender);
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 8px 4px;
+      cursor: pointer;
+      transition: color 0.3s ease, border-color 0.3s ease;
+    }
+    .replay-link:hover {
+      color: var(--white-glow);
+      border-color: var(--rose);
+    }
+
+    /* ================= FULLSCREEN LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 14, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82dvh;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(196, 181, 253, 0.2);
+    }
+    .lightbox-close {
+      margin-top: 18px;
+      min-height: 44px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 250, 252, 0.25);
+      background: rgba(14, 22, 41, 0.75);
+      color: var(--white-glow);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .garden-grid { gap: 12px; }
+      .cinema-hall { padding: 12px; }
+      .ctrl-btn { padding: 6px 10px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body class="scene-bg-1">
+  <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+  <div class="forest-rays" aria-hidden="true"></div>
+  <div id="portal-flash" aria-hidden="true"></div>
+
+  <header class="top-hud">
+    <nav class="scene-dots" aria-label="Sahnalar">
+      <button class="scene-dot active" data-target="1" title="Sırlı Dárwaza" aria-label="1-sahna"></button>
+      <button class="scene-dot" data-target="2" title="Birinshi Nur" aria-label="2-sahna"></button>
+      <button class="scene-dot" data-target="3" title="Estelikler Kóli" aria-label="3-sahna"></button>
+      <button class="scene-dot" data-target="4" title="Jasırın Kinozal" aria-label="4-sahna"></button>
+      <button class="scene-dot" data-target="5" title="Sırlı Baǵ" aria-label="5-sahna"></button>
+      <button class="scene-dot" data-target="6" title="Aqırǵı Sır" aria-label="6-sahna"></button>
+    </nav>
+
+    <button id="music-toggle" class="music-toggle" type="button" aria-label="Pianino muzıkası">
+      <span class="music-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span id="music-label">Muzıka</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- SCENE 1: THE PORTAL -->
+    <section id="scene-1" class="scene active visible">
+      <div class="portal-stage">
+        <div class="portal-mist"></div>
+        <div class="portal-ring"></div>
+        <div class="portal-core"></div>
+        <div class="portal-center-label">
+          <div class="portal-project-name">Sırlı Dúnya</div>
+          <h1 class="poetic-title">Xosh keldiń,<br />Raysa</h1>
+        </div>
+      </div>
+
+      <p class="poetic-quote">Kishkene bir dúnya seni kútip tur.</p>
+      <button id="enter-world-btn" class="glow-btn" type="button">Dúnyaǵa kiriw</button>
+    </section>
+
+    <!-- SCENE 2: THE FIRST LIGHT -->
+    <section id="scene-2" class="scene">
+      <div class="scene-tag">II · Birinshi Nur</div>
+      <p class="poetic-quote reveal-block" id="s2-q1">Hár bir dúnyanıń óziniń kishkene ájayıpları boladı.</p>
+
+      <div class="reveal-block" id="s2-p1">
+        <div class="cinematic-photo-card" data-lightbox="media/photos/photo1.jpg">
+          <img src="media/photos/photo1.jpg" alt="Raysa — Birinshi Nur 1" loading="eager" />
+        </div>
+      </div>
+
+      <p class="poetic-quote reveal-block" id="s2-q2">Geybir nárseler hesh qanday háreketsiz-aq gózzal boladı.</p>
+
+      <div class="reveal-block" id="s2-p2">
+        <div class="cinematic-photo-card" data-lightbox="media/photos/photo2.jpg">
+          <img src="media/photos/photo2.jpg" alt="Raysa — Birinshi Nur 2" loading="eager" />
+        </div>
+      </div>
+
+      <button id="to-scene-3-btn" class="glow-btn reveal-block" type="button">Dawam etiw</button>
+    </section>
+
+    <!-- SCENE 3: THE MEMORY LAKE -->
+    <section id="scene-3" class="scene">
+      <div class="moon-header">
+        <div class="moon-orb" aria-hidden="true"></div>
+        <div class="scene-tag">III · Estelikler Kóli</div>
+        <p class="poetic-quote">Geybir máwretler joǵalıp ketiw ushın júdá gózzal.</p>
+        <p class="subtle-note">Tek sen ushın kishkene bir estelik.</p>
+        <div id="lake-progress" class="lake-progress">Kórildi: 0 / 3</div>
+      </div>
+
+      <div class="lake-gallery">
+        <div class="lake-card" data-lake-index="0" data-lightbox="media/photos/photo3.jpg">
+          <span class="seen-badge">Ashıp kóriw</span>
+          <img src="media/photos/photo3.jpg" alt="Estelik 1" />
+          <div class="lake-reflection"></div>
+        </div>
+        <div class="lake-card" data-lake-index="1" data-lightbox="media/photos/photo4.jpg">
+          <span class="seen-badge">Ashıp kóriw</span>
+          <img src="media/photos/photo4.jpg" alt="Estelik 2" />
+          <div class="lake-reflection"></div>
+        </div>
+        <div class="lake-card" data-lake-index="2" data-lightbox="media/photos/photo5.jpg">
+          <span class="seen-badge">Ashıp kóriw</span>
+          <img src="media/photos/photo5.jpg" alt="Estelik 3" />
+          <div class="lake-reflection"></div>
+        </div>
+      </div>
+
+      <button id="to-scene-4-btn" class="glow-btn" type="button">Dawam etiw</button>
+    </section>
+
+    <!-- SCENE 4: THE HIDDEN CINEMA -->
+    <section id="scene-4" class="scene">
+      <div class="scene-tag">IV · Jasırın Kinozal</div>
+      <p class="poetic-quote">Birneshe máwret óziniń kishkene filmine ılayıq.</p>
+      <p class="subtle-note">Play túymesin bas hám bul máwretten zawıq al.</p>
+
+      <div class="cinema-hall">
+        <div class="projector-beam" aria-hidden="true"></div>
+
+        <div class="film-tabs" role="tablist">
+          <button class="film-tab active" data-video-idx="0" type="button">1-film</button>
+          <button class="film-tab" data-video-idx="1" type="button">2-film</button>
+          <button class="film-tab" data-video-idx="2" type="button">3-film</button>
+        </div>
+
+        <div class="cinema-screen-wrap">
+          <video id="cinema-video" class="cinema-video" playsinline preload="metadata"></video>
+
+          <div id="cinema-overlay" class="cinema-overlay">
+            <button id="big-play-btn" class="big-play-btn" type="button" aria-label="Baslaw">▶</button>
+            <p id="cinema-ready-label" class="subtle-note" style="margin-top:0;">1-film · Kóriw ushın bas</p>
+
+          </div>
+        </div>
+
+        <div class="cinema-controls">
+          <div class="scrubber-row">
+            <span id="time-current">0:00</span>
+            <input id="video-scrubber" class="cinema-range" type="range" min="0" max="100" value="0" step="0.1" aria-label="Waqıt" />
+            <span id="time-total">0:00</span>
+          </div>
+
+          <div class="controls-buttons">
+            <div class="ctrl-group">
+              <button id="btn-play-pause" class="ctrl-btn" type="button">Baslaw</button>
+            </div>
+            <div class="ctrl-group">
+              <button id="btn-mute" class="ctrl-btn" type="button">Dawıs</button>
+              <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Dawıs bálentligi" />
+              <button id="btn-fullscreen" class="ctrl-btn" type="button">Tolıq ekran</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="to-scene-5-btn" class="glow-btn" type="button">Dawam etiw</button>
+    </section>
+
+    <!-- SCENE 5: THE SECRET GARDEN -->
+    <section id="scene-5" class="scene">
+      <div class="scene-tag">V · Sırlı Baǵ</div>
+      <p class="poetic-quote">Gózzallıq kútpegen jerlerde payda bolıw qásiyetine iye.</p>
+
+      <div class="garden-grid">
+        <div class="garden-card" data-lightbox="media/photos/photo6.jpg">
+          <img src="media/photos/photo6.jpg" alt="Sırlı Baǵ 1" />
+        </div>
+        <div class="garden-card" data-lightbox="media/photos/photo7.jpg">
+          <img src="media/photos/photo7.jpg" alt="Sırlı Baǵ 2" />
+        </div>
+        <div class="garden-card" data-lightbox="media/photos/photo8.jpg">
+          <img src="media/photos/photo8.jpg" alt="Sırlı Baǵ 3" />
+        </div>
+        <div class="garden-card" data-lightbox="media/photos/photo9.jpg">
+          <img src="media/photos/photo9.jpg" alt="Sırlı Baǵ 4" />
+        </div>
+        <div class="garden-card" data-lightbox="media/photos/photo10.jpg">
+          <img src="media/photos/photo10.jpg" alt="Sırlı Baǵ 5" />
+        </div>
+      </div>
+
+      <div class="secret-puzzle-box">
+        <p class="poetic-quote" style="font-size:1.3rem;">Aqırǵı kishkene bir sır seni kútip tur.</p>
+        <button id="garden-secret-orb" class="secret-orb-btn" type="button" aria-label="Aqırǵı sırdı ashıw">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+          </svg>
+        </button>
+        <div class="puzzle-hint">Jarqıraǵan juldızdı bas</div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: THE FINAL SECRET -->
+    <section id="scene-6" class="scene">
+      <div class="final-halo" aria-hidden="true"></div>
+      <div class="scene-tag final-line" id="f-line-0">VI · Aqırǵı Sır</div>
+      <p class="poetic-quote final-line" id="f-line-1">Bul gózzal nárselerdiń hámmesin kórip shıqqannan keyin...</p>
+      <h2 class="final-main-message final-line" id="f-line-2">Ózińniń qanshelli gózzal ekenińdi hesh qashan umıtpaysań dep úmitlenemen.</h2>
+      <p class="subtle-note final-line" id="f-line-3" style="font-family:var(--serif); font-size:1.25rem; font-style:italic; color:var(--lavender);">Tek sen ushın jaratılǵan kishkene bir dúnya.</p>
+      <button id="replay-journey-btn" class="replay-link final-line" type="button">Sayaxattı qayta baslaw</button>
+    </section>
+  </main>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Súwretti tolıq kóriw">
+    <img id="lightbox-img" src="" alt="Tolıq kórinis" />
+    <button id="lightbox-close" class="lightbox-close" type="button">Jabıw</button>
+  </div>
+
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. SOFT EMOTIONAL PIANO ENGINE (Web Audio API) ================= */
+      const PianoEngine = (function () {
+        let ctx = null;
+        let masterGain = null;
+        let convolver = null;
+        let isPlaying = false;
+        let isMuted = false;
+        let isDucked = false;
+        let isFinalMode = false;
+        let stepTimer = null;
+        let stepIdx = 0;
+
+        // Soft emotional chord progressions (Hz)
+        // Main journey: Am9 -> Fmaj7 -> Cmaj7 -> G6
+        const mainChords = [
+          [220.00, 261.63, 329.63, 392.00, 493.88],
+          [174.61, 220.00, 261.63, 329.63, 392.00],
+          [196.00, 261.63, 329.63, 392.00, 493.88],
+          [196.00, 246.94, 293.66, 329.63, 392.00]
+        ];
+        // Final scene: deeper, warmer emotional cadence
+        const finalChords = [
+          [174.61, 261.63, 329.63, 440.00, 523.25],
+          [164.81, 261.63, 329.63, 392.00, 493.88],
+          [146.83, 220.00, 261.63, 329.63, 440.00],
+          [220.00, 261.63, 329.63, 440.00, 523.25]
+        ];
+
+        function createReverb(audioCtx) {
+          const length = audioCtx.sampleRate * 2.8;
+          const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.6);
+            }
+          }
+          const conv = audioCtx.createConvolver();
+          conv.buffer = impulse;
+          return conv;
+        }
+
+        function init() {
+          if (ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+
+          convolver = createReverb(ctx);
+          const wetGain = ctx.createGain();
+          wetGain.gain.value = 0.42;
+          const dryGain = ctx.createGain();
+          dryGain.gain.value = 0.72;
+
+          masterGain.connect(dryGain);
+          masterGain.connect(convolver);
+          convolver.connect(wetGain);
+          dryGain.connect(ctx.destination);
+          wetGain.connect(ctx.destination);
+        }
+
+        function playNote(freq, duration, velocity) {
+          if (!ctx || !masterGain) return;
+          const now = ctx.currentTime;
+          const noteGain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+
+          // Warm felt-piano tone: fundamental + soft 2nd harmonic
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const g2 = ctx.createGain();
+          g2.gain.value = 0.16;
+
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(velocity, now + 0.035);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.08);
+          osc2.stop(now + duration + 0.08);
+        }
+
+        function updateMasterVolume() {
+          if (!ctx || !masterGain) return;
+          const target = (!isPlaying || isMuted || isDucked) ? 0.0001 : (isFinalMode ? 0.46 : 0.38);
+          masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.35);
+        }
+
+        function tick() {
+          if (!isPlaying) return;
+          const chords = isFinalMode ? finalChords : mainChords;
+          const chordIdx = Math.floor(stepIdx / 6) % chords.length;
+          const patternPos = stepIdx % 6;
+          const chord = chords[chordIdx];
+
+          if (patternPos === 0) {
+            // Soft bass root + gentle first arpeggio note
+            playNote(chord[0] * 0.5, 4.4, 0.22);
+            playNote(chord[1], 3.4, 0.14);
+          } else if (patternPos === 1) {
+            playNote(chord[2], 3.1, 0.13);
+          } else if (patternPos === 2) {
+            playNote(chord[3], 3.2, 0.15);
+          } else if (patternPos === 3) {
+            playNote(chord[4], 3.6, 0.12);
+          } else if (patternPos === 4) {
+            playNote(chord[2], 2.8, 0.10);
+          } else if (patternPos === 5 && isFinalMode) {
+            playNote(chord[3], 3.4, 0.11);
+          }
+
+          stepIdx++;
+          const interval = isFinalMode ? 780 : 720;
+          stepTimer = setTimeout(tick, interval);
+        }
+
+        const IS_STANDALONE_PREVIEW = false;
+        const bgAudio = document.getElementById('bg-music');
+        const mp3Candidates = ['media/music/sadraddin-seni-oylay.mp3', 'media/music/music.mp3', 'sadraddin-seni-oylay.mp3', 'music.mp3'];
+        let mp3Idx = 0;
+        let mp3Available = !IS_STANDALONE_PREVIEW;
+        let mp3Loaded = false;
+        let fadeTimer = null;
+
+        function fadeAudioTo(targetVol, onDone) {
+          if (!bgAudio) return;
+          if (fadeTimer) clearInterval(fadeTimer);
+          fadeTimer = setInterval(function () {
+            const diff = targetVol - bgAudio.volume;
+            if (Math.abs(diff) < 0.04) {
+              bgAudio.volume = Math.max(0, Math.min(1, targetVol));
+              clearInterval(fadeTimer);
+              fadeTimer = null;
+              if (onDone) onDone();
+            } else {
+              bgAudio.volume = Math.max(0, Math.min(1, bgAudio.volume + (diff > 0 ? 0.04 : -0.04)));
+            }
+          }, 45);
+        }
+
+        function startFallbackPiano() {
+          init();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(function () {});
+          }
+          if (!stepTimer) {
+            tick();
+          }
+          updateMasterVolume();
+          updateMusicUI();
+        }
+
+        if (bgAudio && mp3Available) {
+          bgAudio.volume = 0;
+          bgAudio.addEventListener('canplaythrough', function () {
+            mp3Loaded = true;
+          });
+          bgAudio.addEventListener('error', function () {
+            if (mp3Idx + 1 < mp3Candidates.length) {
+              mp3Idx++;
+              bgAudio.src = mp3Candidates[mp3Idx];
+              bgAudio.load();
+            } else {
+              mp3Available = false;
+              if (isPlaying && !isMuted) {
+                startFallbackPiano();
+              }
+            }
+          });
+          bgAudio.src = mp3Candidates[0];
+        } else {
+          mp3Available = false;
+        }
+
+        function syncPlayback() {
+          if (mp3Available && bgAudio) {
+            if (!isPlaying || isMuted || isDucked) {
+              fadeAudioTo(0, function () {
+                if (!bgAudio.paused) bgAudio.pause();
+              });
+            } else {
+              const targetVol = isFinalMode ? 0.82 : 0.65;
+              const p = bgAudio.play();
+              if (p && typeof p.then === 'function') {
+                p.then(function () {
+                  fadeAudioTo(targetVol);
+                }).catch(function () {
+                  if (!mp3Loaded) {
+                    mp3Available = false;
+                    startFallbackPiano();
+                  }
+                });
+              } else {
+                fadeAudioTo(targetVol);
+              }
+            }
+          } else {
+            updateMasterVolume();
+          }
+        }
+
+        return {
+          start: function () {
+            // Unlock Web Audio synchronously inside user gesture
+            init();
+            if (ctx && ctx.state === 'suspended') {
+              ctx.resume().catch(function () {});
+            }
+            isPlaying = true;
+            isMuted = false;
+            if (mp3Available && bgAudio) {
+              syncPlayback();
+            } else {
+              startFallbackPiano();
+            }
+            updateMusicUI();
+          },
+          toggleMute: function () {
+            if (!isPlaying) {
+              this.start();
+              return;
+            }
+            isMuted = !isMuted;
+            syncPlayback();
+            updateMusicUI();
+          },
+          setDucked: function (duck) {
+            isDucked = !!duck;
+            syncPlayback();
+          },
+          setFinalMode: function (finalFlag) {
+            isFinalMode = !!finalFlag;
+            syncPlayback();
+          },
+          isActive: function () {
+            return isPlaying && !isMuted;
+          }
+        };
+      })();
+
+      const musicToggleBtn = document.getElementById('music-toggle');
+      const musicLabel = document.getElementById('music-label');
+
+      function updateMusicUI() {
+        const active = PianoEngine.isActive();
+        musicToggleBtn.classList.toggle('playing', active);
+        musicLabel.textContent = active ? 'Muzıka' : 'Óshirilgen';
+      }
+      musicToggleBtn.addEventListener('click', function () {
+        PianoEngine.toggleMute();
+      });
+
+      /* ================= 2. LIVING ATMOSPHERE CANVAS ================= */
+      const canvas = document.getElementById('atmosphere-canvas');
+      const c2d = canvas.getContext('2d');
+      let currentScene = 1;
+      let particles = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createParticles() {
+        particles = [];
+        const count = window.innerWidth < 500 ? 48 : 76;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.9 + 0.5,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -(Math.random() * 0.24 + 0.05),
+            alpha: Math.random() * 0.65 + 0.18,
+            phase: Math.random() * Math.PI * 2,
+            hue: Math.random() > 0.48 ? '196,181,253' : '243,184,202'
+          });
+        }
+      }
+
+      function drawAtmosphere(time) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        c2d.clearRect(0, 0, w, h);
+
+        const speedMult = currentScene === 6 ? 0.35 : (currentScene === 5 ? 1.15 : 0.85);
+        const alphaMult = currentScene === 6 ? 0.45 : (currentScene === 4 ? 0.35 : 0.9);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx * speedMult + Math.sin(time * 0.0006 + p.phase) * 0.14;
+          p.y += p.vy * speedMult;
+
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+
+          const twinkle = 0.55 + 0.45 * Math.sin(time * 0.0018 + p.phase);
+          const a = p.alpha * twinkle * alphaMult;
+
+          c2d.beginPath();
+          c2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          c2d.fillStyle = 'rgba(' + p.hue + ',' + a.toFixed(3) + ')';
+          c2d.fill();
+        }
+
+        // Subtle shimmering water lines in Scene 3
+        if (currentScene === 3) {
+          c2d.save();
+          for (let j = 0; j < 7; j++) {
+            const y = h * 0.72 + j * 24;
+            const waveX = w * 0.5 + Math.sin(time * 0.001 + j) * 28;
+            const width = 90 + j * 26;
+            c2d.strokeStyle = 'rgba(196,181,253,' + (0.09 - j * 0.009).toFixed(3) + ')';
+            c2d.lineWidth = 1;
+            c2d.beginPath();
+            c2d.moveTo(waveX - width / 2, y);
+            c2d.lineTo(waveX + width / 2, y);
+            c2d.stroke();
+          }
+          c2d.restore();
+        }
+
+        animId = requestAnimationFrame(drawAtmosphere);
+      }
+
+      window.addEventListener('resize', function () {
+        resizeCanvas();
+      });
+      resizeCanvas();
+      createParticles();
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(drawAtmosphere);
+
+      /* ================= 3. SCENE NAVIGATION & REVEALS ================= */
+      const scenes = {};
+      for (let i = 1; i <= 6; i++) {
+        scenes[i] = document.getElementById('scene-' + i);
+      }
+      const dots = Array.from(document.querySelectorAll('.scene-dot'));
+      const visitedScenes = new Set([1]);
+      let revealTimers = [];
+
+      function clearRevealTimers() {
+        revealTimers.forEach(function (t) { clearTimeout(t); });
+        revealTimers = [];
+      }
+
+      function updateDots(num) {
+        visitedScenes.add(num);
+        dots.forEach(function (dot) {
+          const t = Number(dot.dataset.target);
+          dot.classList.toggle('active', t === num);
+          dot.classList.toggle('visited', visitedScenes.has(t) && t !== num);
+        });
+      }
+
+      function goToScene(num, withFlash) {
+        if (num < 1 || num > 6) return;
+        clearRevealTimers();
+
+        // Pause cinema video if leaving Scene 4
+        if (currentScene === 4 && num !== 4) {
+          pauseCinemaVideo();
+        }
+
+        const flash = document.getElementById('portal-flash');
+        const performSwitch = function () {
+          Object.keys(scenes).forEach(function (k) {
+            const el = scenes[k];
+            el.classList.remove('visible');
+            el.classList.remove('active');
+          });
+
+          currentScene = num;
+          document.body.className = 'scene-bg-' + num;
+          updateDots(num);
+          PianoEngine.setFinalMode(num === 6);
+
+          const target = scenes[num];
+          target.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              target.classList.add('visible');
+            });
+          });
+
+          if (num === 2) runScene2Reveals();
+          if (num === 4) loadCinemaVideo(activeVideoIdx, false);
+          if (num === 6) runScene6Reveals();
+        };
+
+        if (withFlash) {
+          flash.classList.add('active');
+          setTimeout(function () {
+            performSwitch();
+            setTimeout(function () {
+              flash.classList.remove('active');
+            }, 140);
+          }, 680);
+        } else {
+          performSwitch();
+        }
+      }
+
+      function runScene2Reveals() {
+        const ids = ['s2-q1', 's2-p1', 's2-q2', 's2-p2', 'to-scene-3-btn'];
+        ids.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('shown');
+        });
+        const delays = [250, 950, 2100, 2900, 3800];
+        ids.forEach(function (id, idx) {
+          revealTimers.push(setTimeout(function () {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('shown');
+          }, delays[idx]));
+        });
+      }
+
+      function runScene6Reveals() {
+        const ids = ['f-line-0', 'f-line-1', 'f-line-2', 'f-line-3', 'replay-journey-btn'];
+        ids.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('shown');
+        });
+        const delays = [400, 1200, 3100, 5200, 6800];
+        ids.forEach(function (id, idx) {
+          revealTimers.push(setTimeout(function () {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('shown');
+          }, delays[idx]));
+        });
+      }
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          const target = Number(dot.dataset.target);
+          if (target > 1) PianoEngine.start();
+          goToScene(target, false);
+        });
+      });
+
+      document.getElementById('enter-world-btn').addEventListener('click', function () {
+        PianoEngine.start();
+        goToScene(2, true);
+      });
+      document.getElementById('to-scene-3-btn').addEventListener('click', function () {
+        goToScene(3, false);
+      });
+      document.getElementById('to-scene-4-btn').addEventListener('click', function () {
+        goToScene(4, false);
+      });
+      document.getElementById('to-scene-5-btn').addEventListener('click', function () {
+        goToScene(5, false);
+      });
+
+      document.getElementById('garden-secret-orb').addEventListener('click', function () {
+        goToScene(6, true);
+      });
+
+      document.getElementById('replay-journey-btn').addEventListener('click', function () {
+        lakeSeen.clear();
+        updateLakeUI();
+        watchedVideos.clear();
+        updateFilmTabsUI();
+        goToScene(1, true);
+      });
+
+      /* ================= 4. PHOTO LIGHTBOX & MEMORY LAKE TRACKING ================= */
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxClose = document.getElementById('lightbox-close');
+      const lakeSeen = new Set();
+      const lakeProgressEl = document.getElementById('lake-progress');
+
+      function updateLakeUI() {
+        lakeProgressEl.textContent = 'Kórildi: ' + lakeSeen.size + ' / 3';
+        document.querySelectorAll('.lake-card').forEach(function (card) {
+          const idx = Number(card.dataset.lakeIndex);
+          const isSeen = lakeSeen.has(idx);
+          card.classList.toggle('seen', isSeen);
+          const badge = card.querySelector('.seen-badge');
+          if (badge) badge.textContent = isSeen ? 'Kórildi ✓' : 'Ashıp kóriw';
+        });
+      }
+
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-lightbox]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          const imgEl = el.querySelector('img');
+          const src = imgEl ? imgEl.src : el.dataset.lightbox;
+          openLightbox(src);
+          if (el.dataset.lakeIndex !== undefined) {
+            lakeSeen.add(Number(el.dataset.lakeIndex));
+            updateLakeUI();
+          }
+        });
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      /* ================= 5. THE HIDDEN CINEMA PLAYER ================= */
+      const videoPlaylist = [
+        {
+          title: '1-film',
+          sources: ['media/videos/VID_20261128_022000_906.mp4', 'media/videos/video1.mp4', 'VID_20261128_022000_906.mp4', 'video1.mp4'],
+          expectedFile: 'VID_20261128_022000_906.mp4',
+          localUrl: null
+        },
+        {
+          title: '2-film',
+          sources: ['media/videos/VID_20261128_021616_101.mp4', 'media/videos/video2.mp4', 'VID_20261128_021616_101.mp4', 'video2.mp4'],
+          expectedFile: 'VID_20261128_021616_101.mp4',
+          localUrl: null
+        },
+        {
+          title: '3-film',
+          sources: ['media/videos/VID_20261128_021537_148.mp4.mov', 'media/videos/video3.mp4', 'VID_20261128_021537_148.mp4.mov', 'video3.mp4'],
+          expectedFile: 'VID_20261128_021537_148.mp4.mov',
+          localUrl: null
+        }
+      ];
+
+      const videoEl = document.getElementById('cinema-video');
+      const cinemaOverlay = document.getElementById('cinema-overlay');
+      const bigPlayBtn = document.getElementById('big-play-btn');
+      const cinemaReadyLabel = document.getElementById('cinema-ready-label');
+      const scrubber = document.getElementById('video-scrubber');
+      const timeCurrent = document.getElementById('time-current');
+      const timeTotal = document.getElementById('time-total');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const btnMute = document.getElementById('btn-mute');
+      const volumeSlider = document.getElementById('volume-slider');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const filmTabs = Array.from(document.querySelectorAll('.film-tab'));
+
+      let activeVideoIdx = 0;
+      let sourceAttemptIdx = 0;
+      const watchedVideos = new Set();
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updateFilmTabsUI() {
+        filmTabs.forEach(function (tab) {
+          const idx = Number(tab.dataset.videoIdx);
+          tab.classList.toggle('active', idx === activeVideoIdx);
+          tab.classList.toggle('watched', watchedVideos.has(idx));
+        });
+      }
+
+      function loadCinemaVideo(idx, autoPlay) {
+        activeVideoIdx = idx;
+        sourceAttemptIdx = 0;
+        updateFilmTabsUI();
+
+        const item = videoPlaylist[idx];
+        cinemaReadyLabel.textContent = item.title + ' · Kóriw ushın bas';
+        cinemaOverlay.classList.remove('hidden');
+
+        timeCurrent.textContent = '0:00';
+        timeTotal.textContent = '0:00';
+        scrubber.value = 0;
+        btnPlayPause.textContent = 'Baslaw';
+        PianoEngine.setDucked(false);
+
+        videoEl.src = item.sources[0];
+        videoEl.load();
+
+        if (autoPlay) {
+          videoEl.play().catch(function () {});
+        }
+      }
+
+      function pauseCinemaVideo() {
+        if (!videoEl.paused) {
+          videoEl.pause();
+        }
+        PianoEngine.setDucked(false);
+      }
+
+      videoEl.addEventListener('error', function () {
+        const item = videoPlaylist[activeVideoIdx];
+        if (sourceAttemptIdx + 1 < item.sources.length) {
+          sourceAttemptIdx++;
+          videoEl.src = item.sources[sourceAttemptIdx];
+          videoEl.load();
+        }
+      });
+
+      videoEl.addEventListener('loadedmetadata', function () {
+        timeTotal.textContent = formatTime(videoEl.duration);
+        scrubber.max = videoEl.duration || 100;
+      });
+
+      videoEl.addEventListener('play', function () {
+        cinemaOverlay.classList.add('hidden');
+        btnPlayPause.textContent = 'Toqtatıw';
+        PianoEngine.setDucked(true);
+      });
+
+      videoEl.addEventListener('pause', function () {
+        btnPlayPause.textContent = 'Baslaw';
+        PianoEngine.setDucked(false);
+      });
+
+      videoEl.addEventListener('ended', function () {
+        watchedVideos.add(activeVideoIdx);
+        updateFilmTabsUI();
+        btnPlayPause.textContent = 'Baslaw';
+        cinemaOverlay.classList.remove('hidden');
+        cinemaReadyLabel.textContent = videoPlaylist[activeVideoIdx].title + ' · Qayta kóriw';
+        PianoEngine.setDucked(false);
+      });
+
+      videoEl.addEventListener('timeupdate', function () {
+        if (!isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+        scrubber.value = videoEl.currentTime;
+        timeCurrent.textContent = formatTime(videoEl.currentTime);
+      });
+
+      function togglePlay() {
+        if (videoEl.paused) {
+          videoEl.play().catch(function () {});
+        } else {
+          videoEl.pause();
+        }
+      }
+
+      bigPlayBtn.addEventListener('click', togglePlay);
+      btnPlayPause.addEventListener('click', togglePlay);
+
+      scrubber.addEventListener('input', function () {
+        if (isFinite(videoEl.duration)) {
+          videoEl.currentTime = Number(scrubber.value);
+        }
+      });
+
+      volumeSlider.addEventListener('input', function () {
+        videoEl.volume = Number(volumeSlider.value);
+        videoEl.muted = videoEl.volume === 0;
+        btnMute.textContent = videoEl.muted ? 'Dawıssız' : 'Dawıs';
+      });
+
+      btnMute.addEventListener('click', function () {
+        videoEl.muted = !videoEl.muted;
+        btnMute.textContent = videoEl.muted ? 'Dawıssız' : 'Dawıs';
+      });
+
+      btnFullscreen.addEventListener('click', function () {
+        if (videoEl.requestFullscreen) {
+          videoEl.requestFullscreen().catch(function () {});
+        } else if (videoEl.webkitEnterFullscreen) {
+          videoEl.webkitEnterFullscreen();
+        }
+      });
+
+      filmTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          loadCinemaVideo(Number(tab.dataset.videoIdx), false);
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
